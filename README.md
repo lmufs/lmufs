@@ -173,6 +173,14 @@ A#
 
 ---
 
+## Stress testing
+This was made with stress testing of these AI models:
+Claude Sonnet 4.6
+Gemini 3
+ChatGPT 5-5
+
+---
+
 ## License
 
 MIT — use freely, attribute the origin.
