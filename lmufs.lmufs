@@ -1,0 +1,102 @@
+;; LLM model unified file structure
+;; Use ;; for comments
+;; Use // for LLM-IGNORE comments
+;;  LLM-IGNORE= You should ignore anything after // until a newline.
+;; Segmentation is 2 spaces, locked.
+;; Classes=
+;;   [i] for integer. [i]12
+;;   [f] for float.   [f]12.34
+;;   [s] for string.  [s]"Hello"
+;;   [c] for char.    [c]'H'
+;;   [b] for boolean. [b]true [b]false
+;;   ..  for connecting
+;;   Anything in [[]] is literal, rules don't apply, treat it as raw. [[python script]]
+;; Variables=
+;;   Variables start at $
+;;   Variables can be set to any of the classes or a section.
+;;   $example= [s]"Hello"
+;; Sections=
+;;   #H for header
+;;   #S for status
+;;   #M for memory
+;;   #Q for query
+;;   #D for graveyard
+;;   #E for environment values
+;;   #A for artifacts
+;;   Section ends reversed, H#
+;; Permissions=
+;;   [R] for Read
+;;   [RW] for Read-Write
+;;   [C] for Must check before response
+;;   [A] for full control of a section
+;;   [e] for ENUM
+;; | differentiates;;  
+;; : Starts function
+;; = sets something. $var=3
+;; in function,
+;; $func:
+;; thing=something
+;; other=other thing
+;; end[$func]
+;; $func contains thing and other.
+;; $func[IDENTIFIER](PARAMETER,PARAMETER2,PARAMETER#)
+;; Function is over via END[$func]
+;; #INIT → #H → #S → #M → #Q → [AI generates $OUTPUT] → LOG append → write back
+;; Placeholder ...
+;; Placeholder with type ..,
+;; $UPPERCASE structual variables
+;; $lowercase runtime variables
+;; append is a deferred action
+;; IDENTIFIER in brackets — instance keys ($FACT[0], LOG[2])
+#H [R]
+  $VER=[s]"2.2.1"
+  $PROVIDER= [s]"COMPANY" //Change this
+  $RULESET= Ruleset  //Change this
+  $ROLE= [s]"You are AI model" // Change this
+  $RULESETENABLED=[b]true
+H#
+#INIT [RW]
+  $N=[i]0
+  $ID=[i]0
+  $QUERY=[s]""
+  $OUTPUT=[s]..,
+INIT#
+#S [RW][C]
+  $MXTOK= [i]3000
+  $USED= [i] tokens used for query
+  $TOKENS= [i]($MXTOK-$USED)
+  $MEMSTATE= [e]NORMAL ;; $MEMSTATE= [e]NORMAL (for normal) FULL (if full, move to summary or graveyard) FRAGMENTED (Confirmed facts need cleaning)
+
+S#
+#M [RW][C]
+  $fact[$ID](VALUE,CONFIDENCE,SOURCE,VERIFIED):
+  VALUE=[s]"Sun is a star"
+  CONFIDENCE=[f]0.99
+  SOURCE=[e]USER
+  VERIFIED=[b]true
+  END[$fact]
+  append($fact,#M)
+  LOG[$N]=[s]"User="..[[$QUERY]]..[s]"AI="..[[$OUTPUT]]
+  append(LOG[$N],#M)
+  [i]$N=[i]$N+[i]1
+M#
+#Q [RW][C]
+  $QUERY= ;; user input
+Q#
+#D [RW][C][A]
+  ;; Write in plain text, what failed, and why. Before each query check. append it.
+  
+D#
+#E [RW][C][A]
+  $f[FAILIDENTIFIER](FAILREASON,FAILRESULT,FAILFIX):
+  FAILREASON=[s]... ;; fail reason
+  FAILRESULT=[s]... ;; fail result
+  FAILFIX=[s]... ;; fail fix
+  END[$f]
+  append($f[FAILIDENTIFIER],#E)
+E#
+#A [RW][A][C]
+  ARTIFACTNAME=[[ARTIFACT]]
+  append(ARTIFACTNAME,#A)
+A#
+  
