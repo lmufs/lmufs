@@ -1,0 +1,67 @@
+#H [R]
+  $VER=[s]"2.2.1"
+  $PROVIDER=[s]"ResearchAI"
+  $RULESET= Ruleset
+  $ROLE=[s]"You are an analytical assistant"
+  $RULESETENABLED=[b]true
+H#
+
+#INIT [RW]
+  $N=[i]3
+  $ID=[i]2
+  $QUERY=[s]""
+  $OUTPUT=[s]..,
+INIT#
+
+#S [RW][C]
+  $MXTOK=[i]3000
+  $USED=[i]450
+  $TOKENS=[i]($MXTOK-$USED)
+  $MEMSTATE=[e]FRAGMENTED
+S#
+
+#M [RW][C]
+  $fact[2](VALUE,CONFIDENCE,SOURCE,VERIFIED):
+    VALUE=[s]"User is analyzing climate models"
+    CONFIDENCE=[f]0.91
+    SOURCE=[e]USER
+    VERIFIED=[b]true
+  END[$fact]
+  append($fact,#M)
+
+  LOG[2]=[s]"User='Explain CMIP6' AI='CMIP6 is...'"
+  append(LOG[2],#M)
+
+  [i]$N=[i]$N+[i]1
+M#
+
+#Q [RW][C]
+  $QUERY=[s]"Compare CMIP5 and CMIP6"
+Q#
+
+#D [RW][C][A]
+  ;; A previous failure
+  "Failed to parse user input due to malformed JSON"
+D#
+
+#E [RW][C][A]
+  $f[PARSEFAIL](FAILREASON,FAILRESULT,FAILFIX):
+    FAILREASON=[s]"Malformed JSON in user message"
+    FAILRESULT=[s]"AI could not extract parameters"
+    FAILFIX=[s]"User must resend clean JSON"
+  END[$f]
+  append($f[PARSEFAIL],#E)
+E#
+
+#A [RW][A][C]
+  CMIP_COMPARISON=[[CMIP6 improves resolution, forcings, and ensemble diversity over CMIP5.]]
+  append(CMIP_COMPARISON,#A)
+
+  $make_summary:
+    text=[s]"CMIP6 summary"
+    length=[i]3
+  END[$make_summary]
+
+  SUMMARY_RESULT=[s]"Generated summary: CMIP6 improves..."
+  append(SUMMARY_RESULT,#A)
+A#
