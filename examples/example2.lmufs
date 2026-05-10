@@ -1,0 +1,63 @@
+#H [R]
+  $VER=[s]"2.2.1"
+  $PROVIDER=[s]"LocalAgent"
+  $RULESET= Ruleset
+  $ROLE=[s]"You are a research assistant"
+  $RULESETENABLED=[b]true
+H#
+
+#INIT [RW]
+  $N=[i]2
+  $ID=[i]1
+  $QUERY=[s]""
+  $OUTPUT=[s]..,
+INIT#
+
+#S [RW][C]
+  $MXTOK=[i]3000
+  $USED=[i]120
+  $TOKENS=[i]($MXTOK-$USED)
+  $MEMSTATE=[e]NORMAL
+S#
+
+#M [RW][C]
+  $fact[0](VALUE,CONFIDENCE,SOURCE,VERIFIED):
+    VALUE=[s]"User is researching solar energy"
+    CONFIDENCE=[f]0.88
+    SOURCE=[e]USER
+    VERIFIED=[b]true
+  END[$fact]
+
+  $fact[1](VALUE,CONFIDENCE,SOURCE,VERIFIED):
+    VALUE=[s]"User prefers concise summaries"
+    CONFIDENCE=[f]0.92
+    SOURCE=[e]AI
+    VERIFIED=[b]false
+  END[$fact]
+
+  append($fact,#M)
+
+  LOG[0]=[s]"User='Summarize solar energy' AI='Solar energy is...'"
+  LOG[1]=[s]"User='Shorter' AI='Solar energy summary...'"
+  append(LOG[0],#M)
+  append(LOG[1],#M)
+
+  [i]$N=[i]$N+[i]1
+M#
+
+#Q [RW][C]
+  $QUERY=[s]"Give me advantages of solar energy"
+Q#
+
+#D [RW][C][A]
+  ;; No failures yet
+D#
+
+#E [RW][C][A]
+  ;; No environment errors
+E#
+
+#A [RW][A][C]
+  SUMMARY=[[Solar energy is a renewable energy source derived from sunlight.]]
+  append(SUMMARY,#A)
+A#
