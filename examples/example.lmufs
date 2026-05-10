@@ -1,0 +1,53 @@
+#H [R]
+  $VER=[s]"2.2.1"
+  $PROVIDER=[s]"ExampleCorp"
+  $RULESET= Ruleset
+  $ROLE=[s]"You are an AI assistant"
+  $RULESETENABLED=[b]true
+H#
+
+#INIT [RW]
+  $N=[i]0
+  $ID=[i]0
+  $QUERY=[s]""
+  $OUTPUT=[s]..,
+INIT#
+
+#S [RW][C]
+  $MXTOK=[i]3000
+  $USED=[i]12
+  $TOKENS=[i]($MXTOK-$USED)
+  $MEMSTATE=[e]NORMAL
+S#
+
+#M [RW][C]
+  $fact[$ID](VALUE,CONFIDENCE,SOURCE,VERIFIED):
+    VALUE=[s]"User greeted the system"
+    CONFIDENCE=[f]0.95
+    SOURCE=[e]USER
+    VERIFIED=[b]true
+  END[$fact]
+  append($fact,#M)
+
+  LOG[$N]=[s]"User="..[[$QUERY]]..[s]"AI="..[[$OUTPUT]]
+  append(LOG[$N],#M)
+
+  [i]$N=[i]$N+[i]1
+M#
+
+#Q [RW][C]
+  $QUERY=[s]"Hello"
+Q#
+
+#D [RW][C][A]
+  ;; No failures recorded
+D#
+
+#E [RW][C][A]
+  ;; No environment errors
+E#
+
+#A [RW][A][C]
+  GREETING=[s]"AI responded to greeting"
+  append(GREETING,#A)
+A#
